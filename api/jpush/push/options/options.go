@@ -238,6 +238,10 @@ type ThirdPartyChannelOptions struct {
 	//  - 1：表示测试推送。
 	// [dev.vivo.com.cn]: https://dev.vivo.com.cn/documentCenter/doc/362#w2-98542835
 	PushMode *int `json:"push_mode,omitempty"`
+	// 【可选】厂商通知唯一标识，适用于 vivo、荣耀、华为、小米和 OPPO。
+	//
+	// 省略时极光使用消息 ID。vivo 原子通知和小米超级岛需自行指定，更新或删除时需沿用创建时的值。
+	NotifyID *int `json:"notify_id,omitempty"`
 	// 【可选】华为、荣耀通知栏消息智能分类。
 	//
 	// 为了适配华为、荣耀手机厂商的通知栏消息智能分类，对应 华为 / 荣耀 的「云端通知」importance 字段，不填充则不下发。
@@ -551,18 +555,25 @@ type ThirdPartyChannelOptions struct {
 	OpDeleteIntentData map[string]interface{} `json:"op_delete_intent_data,omitempty"`
 	// 【可选】vivo 推送类型。
 	//
-	// 目前支持 vivo 厂商。枚举值：2（透传消息）、3（VoIP 消息）、7（原子通知）。
+	// 目前支持 vivo 厂商。枚举值：2（透传消息）、3（VoIP 消息）、4（模板消息）、7（原子通知）。
 	//
 	//  - 透传：设置本字段为 2，并提供有效的 VivoInAppMsg；
 	//  - VoIP：设置本字段为 3，并提供有效的 VoipExtraData；
-	//  - 原子通知：设置本字段为 7，并提供有效的 VivoLiveMessage。
+	//  - 模板消息：设置本字段为 4，并提供 VivoTemplateID，模板含变量时还需提供 VivoTemplateParam；
+	//  - 原子通知：设置本字段为 7，并提供有效的 VivoLiveMessage 和 NotifyID。
 	//
 	// 以上枚举场景均需同时满足：
-	//  - 设置 Classification = 1；
+	//  - 设置 Options.Classification = 1；
 	//  - 发送策略为 ospush（或不指定）；
 	//  - 可不必携带 Notification、Message 等消息内容顶级字段；
 	//  - 如未传递 Alert 字段，极光服务端将自动为 Notification.Android.Alert 赋空值，以确保兼容。
 	VivoPushType *int `json:"vivo_push_type,omitempty"`
+	// 【可选】vivo 系统消息提醒方式。0 表示默认强提醒，1 表示静默提醒（需 Android 10 及以上）。
+	ReminderLevel *int `json:"reminderLevel,omitempty"`
+	// 【可选】vivo 模板 ID。VivoPushType 为 4 时需填写已通过 vivo 审核的模板 ID。
+	VivoTemplateID string `json:"vivo_template_id,omitempty"`
+	// 【可选】vivo 模板参数。模板含变量时需传入对应的键值对，键名须与模板中的变量名一致。
+	VivoTemplateParam map[string]interface{} `json:"vivo_template_param,omitempty"`
 	// 【可选】vivo 透传消息体。
 	//
 	// 用于配置 vivo 透传消息，需提前向 vivo 申请相应权限。传递此字段即视为推送 vivo 透传消息，需同时设置 Classification = 1，发送策略为 ospush（或不指定）。
@@ -573,7 +584,7 @@ type ThirdPartyChannelOptions struct {
 	VivoInAppMsg map[string]interface{} `json:"vivo_inapp_msg,omitempty"`
 	// 【可选】vivo 原子通知消息体。
 	//
-	// 用于配置 vivo 原子通知，需提前向 vivo 申请相应权限。传递此字段即视为推送 vivo 原子通知，需同时设置 Classification = 1，发送策略为 ospush（或不指定）。
+	// 用于配置 vivo 原子通知，需提前向 vivo 申请相应权限。传递此字段即视为推送 vivo 原子通知，需同时设置 Options.Classification = 1 和 NotifyID，发送策略为 ospush（或不指定）。
 	//
 	// 极光会将字段内容透传至 vivo 厂商，对应厂商字段为 [liveMessage]。
 	//
